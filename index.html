@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Life Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --coral: #FF6B6B;
+    --coral-light: #FFE8E8;
+    --coral-soft: #FF8E8E;
+    --teal: #4ECDC4;
+    --teal-light: #E0F7F5;
+    --blue: #6B9FFF;
+    --blue-light: #E8EFFF;
+    --green: #6BCB77;
+    --green-light: #E8F7EA;
+    --lavender: #C3B1E1;
+    --lavender-light: #F0ECFA;
+    --gold: #FFD166;
+    --gold-light: #FFF6DC;
+    --bg: #F7F5F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE8;
+    --text: #2D2A26;
+    --text-muted: #9B9589;
+    --text-soft: #C4BFB8;
+    --border: #E8E4DF;
+    --shadow: 0 2px 16px rgba(45,42,38,0.07);
+    --shadow-md: 0 4px 24px rgba(45,42,38,0.10);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── APP SHELL ── */
+  .app {
+    display: grid;
+    grid-template-columns: 280px 1fr 320px;
+    grid-template-rows: 60px 1fr;
+    height: 100vh;
+    gap: 0;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .topbar-logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    color: var(--text);
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topbar-logo span {
+    color: var(--coral);
+    font-style: italic;
+  }
+
+  .topbar-spacer { flex: 1; }
+
+  .topbar-date {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .btn-add-main {
+    background: var(--coral);
+    color: white;
+    border: none;
+    border-radius: 24px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .2s;
+    font-family: inherit;
+  }
+  .btn-add-main:hover { background: var(--coral-soft); transform: translateY(-1px); box-shadow: var(--shadow); }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .sidebar-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-soft);
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 0 4px;
+    margin-bottom: 6px;
+  }
+
+  /* Mini Calendar */
+  .mini-cal {
+    background: var(--surface);
+  }
+
+  .mini-cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .mini-cal-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 17px;
+    color: var(--text);
+  }
+
+  .mini-cal-title b { color: var(--coral); font-style: italic; font-weight: 400; }
+
+  .mini-cal-nav {
+    display: flex;
+    gap: 4px;
+  }
+
+  .mini-cal-nav button {
+    background: var(--surface2);
+    border: none;
+    border-radius: 8px;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-muted);
+    transition: .15s;
+  }
+  .mini-cal-nav button:hover { background: var(--coral-light); color: var(--coral); }
+
+  .mini-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    text-align: center;
+  }
+
+  .mini-cal-dow {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-soft);
+    letter-spacing: .5px;
+    padding: 4px 0;
+  }
+
+  .mini-cal-day {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: .15s;
+    margin: auto;
+  }
+  .mini-cal-day:hover { background: var(--coral-light); color: var(--coral); }
+  .mini-cal-day.today { background: var(--coral); color: white; font-weight: 700; }
+  .mini-cal-day.selected { background: var(--coral-light); color: var(--coral); font-weight: 700; }
+  .mini-cal-day.other-month { color: var(--text-soft); }
+  .mini-cal-day.has-event::after {
+    content: '';
+    display: block;
+    width: 4px;
+    height: 4px;
+    background: var(--coral);
+    border-radius: 50%;
+    margin: -6px auto 0;
+  }
+  .mini-cal-day.today.has-event::after { background: white; }
+
+  /* Task Inbox */
+  .task-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .task-item {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: .15s;
+    border: 1.5px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .task-item:hover { border-color: var(--border); background: var(--surface); box-shadow: var(--shadow); }
+  .task-item.done { opacity: 0.55; }
+  .task-item.done .task-title { text-decoration: line-through; color: var(--text-muted); }
+
+  .task-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .task-info { flex: 1; min-width: 0; }
+  .task-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .task-meta { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  .task-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .15s;
+    background: white;
+  }
+  .task-check:hover { border-color: var(--coral); }
+  .task-check.checked { background: var(--teal); border-color: var(--teal); }
+  .task-check.checked::after { content: '✓'; color: white; font-size: 11px; font-weight: 700; }
+
+  .btn-add-task {
+    background: none;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: inherit;
+    width: 100%;
+  }
+  .btn-add-task:hover { border-color: var(--coral); color: var(--coral); background: var(--coral-light); }
+
+  /* ── MAIN CALENDAR AREA ── */
+  .main {
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Week strip */
+  .week-strip {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .week-strip-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .week-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 26px;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .week-title b { color: var(--coral); font-style: italic; font-weight: 400; }
+
+  .week-nav {
+    display: flex;
+    gap: 6px;
+  }
+
+  .week-nav button {
+    background: var(--surface2);
+    border: none;
+    border-radius: 10px;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-muted);
+    transition: .15s;
+  }
+  .week-nav button:hover { background: var(--coral-light); color: var(--coral); }
+
+  .week-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+
+  .week-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 4px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: .15s;
+  }
+  .week-day:hover { background: var(--surface2); }
+  .week-day.today .day-num { background: var(--coral); color: white; }
+  .week-day.selected { background: var(--coral-light); }
+  .week-day.selected .day-name, .week-day.selected .day-num { color: var(--coral); }
+
+  .day-name { font-size: 11px; font-weight: 700; color: var(--text-muted); letter-spacing: .5px; text-transform: uppercase; }
+  .day-num {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: .15s;
+  }
+
+  .day-dots { display: flex; gap: 2px; justify-content: center; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; }
+
+  /* Timeline */
+  .timeline-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .timeline-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .timeline-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .timeline {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    position: relative;
+  }
+
+  .timeline-inner {
+    position: relative;
+  }
+
+  .timeline-row {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 0;
+    min-height: 56px;
+    position: relative;
+  }
+
+  .timeline-time {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding-top: 2px;
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .timeline-track {
+    padding: 0 0 8px 16px;
+    border-left: 2px solid var(--border);
+    position: relative;
+  }
+
+  .timeline-track::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    background: var(--border);
+    border-radius: 50%;
+    position: absolute;
+    left: -5px;
+    top: 6px;
+  }
+
+  .timeline-event {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: .15s;
+    border-left: 3px solid var(--coral);
+    position: relative;
+    margin-bottom: 4px;
+  }
+  .timeline-event:hover { box-shadow: var(--shadow); transform: translateX(2px); }
+  .timeline-event.done { opacity: .5; border-left-color: var(--teal); }
+  .timeline-event.done .ev-title { text-decoration: line-through; }
+
+  .ev-time { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-bottom: 2px; }
+  .ev-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .ev-meta { font-size: 11px; color: var(--text-muted); margin-top: 3px; display: flex; align-items: center; gap: 4px; }
+
+  .ev-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .timeline-empty {
+    font-size: 12px;
+    color: var(--text-soft);
+    font-style: italic;
+    padding: 6px 0;
+  }
+
+  .btn-add-event {
+    background: none;
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 16px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+    margin-top: 8px;
+    width: 100%;
+  }
+  .btn-add-event:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-light); }
+
+  /* ── RIGHT PANEL ── */
+  .panel {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 20px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* Progress Ring */
+  .progress-card {
+    background: linear-gradient(135deg, var(--coral) 0%, #FF9A72 100%);
+    border-radius: var(--radius);
+    padding: 20px;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .progress-ring-wrap { position: relative; flex-shrink: 0; }
+
+  .progress-ring-wrap svg { transform: rotate(-90deg); }
+
+  .progress-ring-wrap .pct {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 800;
+    color: white;
+  }
+
+  .progress-info h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .progress-info p { font-size: 12px; opacity: .8; line-height: 1.5; }
+
+  /* Reminders */
+  .reminder-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .reminder-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: .15s;
+    border: 1.5px solid transparent;
+  }
+  .reminder-item:hover { border-color: var(--border); background: var(--surface); }
+  .reminder-item.urgent { border-left: 3px solid var(--coral); background: var(--coral-light); }
+  .reminder-item.done { opacity: .45; }
+  .reminder-item.done .rem-title { text-decoration: line-through; }
+
+  .rem-icon {
+    font-size: 18px;
+    width: 32px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .rem-info { flex: 1; min-width: 0; }
+  .rem-title { font-size: 13px; font-weight: 600; }
+  .rem-time { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  .rem-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .15s;
+    background: white;
+  }
+  .rem-check:hover { border-color: var(--teal); }
+  .rem-check.checked { background: var(--teal); border-color: var(--teal); }
+  .rem-check.checked::after { content: '✓'; color: white; font-size: 11px; font-weight: 700; }
+
+  /* Habit tracker */
+  .habit-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .habit-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .habit-icon { font-size: 16px; width: 28px; text-align: center; }
+  .habit-name { font-size: 12px; font-weight: 600; flex: 1; }
+
+  .habit-streak {
+    display: flex;
+    gap: 3px;
+  }
+
+  .streak-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--surface2);
+    transition: .15s;
+  }
+  .streak-dot.done { background: var(--teal); }
+  .streak-dot.today { background: var(--coral); }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(45,42,38,0.35);
+    backdrop-filter: blur(4px);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: .2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 28px;
+    width: 420px;
+    max-width: 95vw;
+    box-shadow: 0 20px 60px rgba(45,42,38,0.2);
+    transform: translateY(20px) scale(.97);
+    transition: .25s cubic-bezier(.34,1.56,.64,1);
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+  .modal-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-field {
+    margin-bottom: 14px;
+  }
+
+  .modal-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .modal-field input,
+  .modal-field select,
+  .modal-field textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    transition: .15s;
+    resize: none;
+  }
+  .modal-field input:focus,
+  .modal-field select:focus,
+  .modal-field textarea:focus {
+    border-color: var(--coral);
+    background: white;
+  }
+
+  .modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    background: var(--coral);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .15s;
+    font-family: inherit;
+  }
+  .btn-primary:hover { background: var(--coral-soft); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text-muted);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .15s;
+    font-family: inherit;
+  }
+  .btn-secondary:hover { background: var(--border); }
+
+  /* Color pick */
+  .color-options { display: flex; gap: 8px; flex-wrap: wrap; }
+  .color-opt {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2.5px solid transparent;
+    transition: .15s;
+  }
+  .color-opt.selected { border-color: var(--text); transform: scale(1.15); }
+
+  /* Icon pick */
+  .icon-options { display: flex; gap: 8px; flex-wrap: wrap; }
+  .icon-opt {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    cursor: pointer;
+    background: var(--surface2);
+    border: 1.5px solid transparent;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: .15s;
+  }
+  .icon-opt.selected { border-color: var(--coral); background: var(--coral-light); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-soft); }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .anim { animation: fadeIn .3s ease both; }
+
+  /* Tab bar */
+  .tab-bar {
+    display: flex;
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .tab {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: .15s;
+  }
+  .tab.active { background: white; color: var(--text); box-shadow: var(--shadow); }
+
+  /* Section header */
+  .sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .sec-head-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sec-badge {
+    background: var(--coral);
+    color: white;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+  }
+  .sec-link {
+    font-size: 11px;
+    color: var(--coral);
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(60px);
+    background: var(--text);
+    color: white;
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 1000;
+    transition: .3s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-logo">🌸 Life <span>Planner</span></div>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-date" id="topbar-date"></div>
+    <button class="btn-add-main" onclick="openModal('event')">＋ 添加日程</button>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <!-- Mini Calendar -->
+    <div>
+      <div class="mini-cal">
+        <div class="mini-cal-header">
+          <div class="mini-cal-title" id="mini-cal-title"></div>
+          <div class="mini-cal-nav">
+            <button onclick="changeMonth(-1)">‹</button>
+            <button onclick="changeMonth(1)">›</button>
+          </div>
+        </div>
+        <div class="mini-cal-grid" id="mini-cal-grid"></div>
+      </div>
+    </div>
+
+    <!-- Inbox Tasks -->
+    <div>
+      <div class="sec-head">
+        <div class="sec-head-title">📥 任务收件箱 <span class="sec-badge" id="inbox-badge">0</span></div>
+      </div>
+      <div class="task-list" id="task-list"></div>
+      <button class="btn-add-task" onclick="openModal('task')">＋ 添加任务</button>
+    </div>
+
+    <!-- Completed -->
+    <div>
+      <div class="sec-head">
+        <div class="sec-head-title" style="color:var(--text-muted)">✅ 已完成</div>
+      </div>
+      <div class="task-list" id="done-list"></div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- Week strip -->
+    <div class="week-strip">
+      <div class="week-strip-header">
+        <div class="week-title" id="week-title"></div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="week-nav">
+            <button onclick="changeWeek(-1)">‹</button>
+            <button onclick="goToday()">今</button>
+            <button onclick="changeWeek(1)">›</button>
+          </div>
+        </div>
+      </div>
+      <div class="week-days" id="week-days"></div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline anim">
+      <div class="sec-head" style="margin-bottom:16px">
+        <div class="sec-head-title">📅 <span id="timeline-date-label"></span> 的日程</div>
+        <button class="btn-add-event" style="width:auto;padding:6px 14px;margin:0" onclick="openModal('event')">＋ 添加</button>
+      </div>
+      <div class="timeline-inner" id="timeline"></div>
+    </div>
+
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="panel">
+
+    <!-- Progress -->
+    <div class="progress-card" id="progress-card">
+      <div class="progress-ring-wrap">
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="6"/>
+          <circle id="progress-arc" cx="32" cy="32" r="26" fill="none" stroke="white" stroke-width="6"
+            stroke-linecap="round" stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
+        </svg>
+        <div class="pct" id="progress-pct">0%</div>
+      </div>
+      <div class="progress-info">
+        <h3>今日完成度</h3>
+        <p id="progress-desc">今天还没有完成任何任务<br>加油！🌟</p>
+      </div>
+    </div>
+
+    <!-- Reminders -->
+    <div>
+      <div class="sec-head">
+        <div class="sec-head-title">🔔 提醒事项 <span class="sec-badge" id="rem-badge">0</span></div>
+      </div>
+      <div class="reminder-list" id="reminder-list"></div>
+      <button class="btn-add-task" onclick="openModal('reminder')" style="margin-top:6px">＋ 添加提醒</button>
+    </div>
+
+    <!-- Habits -->
+    <div>
+      <div class="sec-head">
+        <div class="sec-head-title">🔥 习惯追踪</div>
+      </div>
+      <div class="habit-list" id="habit-list"></div>
+      <button class="btn-add-task" onclick="openModal('habit')" style="margin-top:6px">＋ 添加习惯</button>
+    </div>
+
+  </aside>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <div class="modal-title" id="modal-title">✦ 新建</div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+const MONTHS_CN = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS_CN = ['日','一','二','三','四','五','六'];
+const DAYS_SHORT = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+let state = {
+  today: new Date(),
+  selectedDate: new Date(),
+  calMonth: new Date(),
+  weekOffset: 0,
+  tasks: [],
+  events: [],
+  reminders: [],
+  habits: []
+};
+
+// Load from localStorage
+function loadState() {
+  try {
+    const s = localStorage.getItem('lifeplanner_v2');
+    if (s) {
+      const saved = JSON.parse(s);
+      state.tasks = saved.tasks || [];
+      state.events = saved.events || [];
+      state.reminders = saved.reminders || [];
+      state.habits = saved.habits || [];
+    } else {
+      seedData();
+    }
+  } catch(e) { seedData(); }
+}
+
+function saveState() {
+  localStorage.setItem('lifeplanner_v2', JSON.stringify({
+    tasks: state.tasks,
+    events: state.events,
+    reminders: state.reminders,
+    habits: state.habits
+  }));
+}
+
+function seedData() {
+  const today = fmtDate(state.today);
+  state.events = [
+    { id: uid(), date: today, startTime: '08:00', endTime: '08:30', title: '起床晨练', icon: '🏃', color: '#6B9FFF', done: false },
+    { id: uid(), date: today, startTime: '09:00', endTime: '10:00', title: '处理工作邮件', icon: '💼', color: '#FF6B6B', done: false },
+    { id: uid(), date: today, startTime: '12:00', endTime: '13:00', title: '午餐时间', icon: '🍜', color: '#FFD166', done: false },
+    { id: uid(), date: today, startTime: '15:00', endTime: '16:00', title: '在线会议', icon: '💻', color: '#C3B1E1', done: false, meta: 'Zoom' },
+    { id: uid(), date: today, startTime: '20:00', endTime: '21:00', title: '阅读时间', icon: '📚', color: '#6BCB77', done: false },
+  ];
+  state.tasks = [
+    { id: uid(), title: '买菜', icon: '🛒', color: '#6BCB77', duration: '30 分钟', done: false },
+    { id: uid(), title: '给妈妈打电话', icon: '📞', color: '#6B9FFF', duration: '', done: false },
+    { id: uid(), title: '整理房间', icon: '🏠', color: '#FFD166', duration: '1 小时', done: false },
+  ];
+  state.reminders = [
+    { id: uid(), title: '交房租', icon: '💸', time: '本月30日', urgent: true, done: false },
+    { id: uid(), title: '医生预约复诊', icon: '🏥', time: '下周三', urgent: false, done: false },
+    { id: uid(), title: '买生日礼物', icon: '🎁', time: '本周五', urgent: false, done: false },
+  ];
+  state.habits = [
+    { id: uid(), name: '每日喝水2L', icon: '💧', streak: [1,1,1,0,1,1,0] },
+    { id: uid(), name: '早睡11点前', icon: '🌙', streak: [1,1,0,1,1,0,1] },
+    { id: uid(), name: '冥想10分钟', icon: '🧘', streak: [0,1,1,1,0,0,1] },
+    { id: uid(), name: '每日步行', icon: '👟', streak: [1,0,1,1,1,1,0] },
+  ];
+  saveState();
+}
+
+function uid() { return Math.random().toString(36).slice(2,9); }
+function fmtDate(d) { return d.toISOString().slice(0,10); }
+
+function parseDate(s) {
+  const [y,m,d] = s.split('-').map(Number);
+  return new Date(y, m-1, d);
+}
+
+// ═══════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════
+
+function renderAll() {
+  renderTopbar();
+  renderMiniCal();
+  renderWeekStrip();
+  renderTimeline();
+  renderTasks();
+  renderReminders();
+  renderHabits();
+  renderProgress();
+}
+
+function renderTopbar() {
+  const d = state.today;
+  document.getElementById('topbar-date').textContent =
+    `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 · ${['周日','周一','周二','周三','周四','周五','周六'][d.getDay()]}`;
+}
+
+// Mini Calendar
+function renderMiniCal() {
+  const cm = state.calMonth;
+  const sel = fmtDate(state.selectedDate);
+  const todayStr = fmtDate(state.today);
+
+  document.getElementById('mini-cal-title').innerHTML =
+    `${cm.getFullYear()} <b>${MONTHS_CN[cm.getMonth()]}</b>`;
+
+  const firstDay = new Date(cm.getFullYear(), cm.getMonth(), 1).getDay();
+  const daysInMonth = new Date(cm.getFullYear(), cm.getMonth()+1, 0).getDate();
+  const prevDays = new Date(cm.getFullYear(), cm.getMonth(), 0).getDate();
+
+  const g = document.getElementById('mini-cal-grid');
+  g.innerHTML = '';
+
+  ['日','一','二','三','四','五','六'].forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'mini-cal-dow';
+    el.textContent = d;
+    g.appendChild(el);
+  });
+
+  // prev month padding
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const el = makeDayEl(prevDays - i, cm.getFullYear(), cm.getMonth()-1, 'other-month', sel, todayStr);
+    g.appendChild(el);
+  }
+  // current month
+  for (let d = 1; d <= daysInMonth; d++) {
+    const el = makeDayEl(d, cm.getFullYear(), cm.getMonth(), '', sel, todayStr);
+    g.appendChild(el);
+  }
+  // next month padding
+  const total = firstDay + daysInMonth;
+  const rest = (7 - total % 7) % 7;
+  for (let d = 1; d <= rest; d++) {
+    const el = makeDayEl(d, cm.getFullYear(), cm.getMonth()+1, 'other-month', sel, todayStr);
+    g.appendChild(el);
+  }
+}
+
+function makeDayEl(day, year, month, cls, sel, todayStr) {
+  const el = document.createElement('div');
+  const dt = new Date(year, month, day);
+  const ds = fmtDate(dt);
+  el.className = 'mini-cal-day ' + cls;
+  if (ds === todayStr) el.classList.add('today');
+  if (ds === sel) el.classList.add('selected');
+  const hasEv = state.events.some(e => e.date === ds);
+  if (hasEv) el.classList.add('has-event');
+  el.textContent = day;
+  el.onclick = () => { state.selectedDate = dt; renderAll(); };
+  return el;
+}
+
+// Week Strip
+function renderWeekStrip() {
+  const base = new Date(state.today);
+  base.setDate(base.getDate() + state.weekOffset * 7);
+  // Monday of that week
+  const dow = base.getDay();
+  const monday = new Date(base);
+  monday.setDate(base.getDate() - (dow === 0 ? 6 : dow - 1));
+
+  const mon = MONTHS_EN[monday.getMonth()];
+  const endDay = new Date(monday); endDay.setDate(monday.getDate()+6);
+  document.getElementById('week-title').innerHTML =
+    `${monday.getFullYear()} <b>${MONTHS_CN[monday.getMonth()]}</b>`;
+
+  const wd = document.getElementById('week-days');
+  wd.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday); d.setDate(monday.getDate() + i);
+    const ds = fmtDate(d);
+    const todayStr = fmtDate(state.today);
+    const selStr = fmtDate(state.selectedDate);
+    const dayEvents = state.events.filter(e => e.date === ds);
+    const COLORS = ['#FF6B6B','#6B9FFF','#6BCB77','#FFD166','#C3B1E1','#4ECDC4'];
+
+    const el = document.createElement('div');
+    el.className = 'week-day' + (ds === todayStr ? ' today' : '') + (ds === selStr ? ' selected' : '');
+    el.innerHTML = `
+      <div class="day-name">${['日','一','二','三','四','五','六'][d.getDay()]}</div>
+      <div class="day-num">${d.getDate()}</div>
+      <div class="day-dots">${dayEvents.slice(0,4).map((e,i)=>`<div class="dot" style="background:${e.color||COLORS[i%COLORS.length]}"></div>`).join('')}</div>
+    `;
+    el.onclick = () => { state.selectedDate = d; renderAll(); };
+    wd.appendChild(el);
+  }
+}
+
+// Timeline
+function renderTimeline() {
+  const sel = fmtDate(state.selectedDate);
+  const d = state.selectedDate;
+  document.getElementById('timeline-date-label').textContent =
+    `${d.getMonth()+1}月${d.getDate()}日（${['周日','周一','周二','周三','周四','周五','周六'][d.getDay()]}）`;
+
+  const dayEvents = state.events.filter(e => e.date === sel)
+    .sort((a,b) => a.startTime.localeCompare(b.startTime));
+
+  const tl = document.getElementById('timeline');
+  tl.innerHTML = '';
+
+  if (dayEvents.length === 0) {
+    tl.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted)">
+      <div style="font-size:40px;margin-bottom:12px">🌿</div>
+      <div style="font-size:14px;font-weight:600">今天还没有安排</div>
+      <div style="font-size:12px;margin-top:4px">点击下方按钮添加日程</div>
+    </div>`;
+  } else {
+    // Group by hour
+    const hours = [...new Set(dayEvents.map(e => e.startTime.slice(0,2)))].sort();
+    hours.forEach(h => {
+      const row = document.createElement('div');
+      row.className = 'timeline-row';
+      const hEvs = dayEvents.filter(e => e.startTime.slice(0,2) === h);
+      row.innerHTML = `
+        <div class="timeline-time">${h}:00</div>
+        <div class="timeline-track">
+          ${hEvs.map(ev => `
+            <div class="timeline-event${ev.done?' done':''}" style="border-left-color:${ev.color||'var(--coral)'}" onclick="toggleEvent('${ev.id}')">
+              <div class="ev-time">${ev.startTime}${ev.endTime?' – '+ev.endTime:''} ${ev.icon||''}</div>
+              <div class="ev-title">${ev.title}</div>
+              ${ev.meta ? `<div class="ev-meta"><span class="ev-badge">📹 ${ev.meta}</span></div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+      tl.appendChild(row);
+    });
+  }
+
+  const addBtn = document.createElement('button');
+  addBtn.className = 'btn-add-event';
+  addBtn.innerHTML = '＋ 为这一天添加日程';
+  addBtn.onclick = () => openModal('event');
+  tl.appendChild(addBtn);
+}
+
+// Tasks
+function renderTasks() {
+  const active = state.tasks.filter(t => !t.done);
+  const done = state.tasks.filter(t => t.done);
+  document.getElementById('inbox-badge').textContent = active.length;
+
+  document.getElementById('task-list').innerHTML = active.map(t => taskHTML(t)).join('');
+  document.getElementById('done-list').innerHTML = done.map(t => taskHTML(t)).join('');
+}
+
+function taskHTML(t) {
+  return `<div class="task-item${t.done?' done':''}">
+    <div class="task-icon" style="background:${t.color+'22'}">${t.icon||'📌'}</div>
+    <div class="task-info">
+      <div class="task-title">${t.title}</div>
+      ${t.duration ? `<div class="task-meta">⏱ ${t.duration}</div>` : ''}
+    </div>
+    <div class="task-check${t.done?' checked':''}" onclick="toggleTask('${t.id}')"></div>
+  </div>`;
+}
+
+// Reminders
+function renderReminders() {
+  const active = state.reminders.filter(r => !r.done);
+  document.getElementById('rem-badge').textContent = active.length;
+  document.getElementById('reminder-list').innerHTML = state.reminders.map(r => `
+    <div class="reminder-item${r.urgent?' urgent':''}${r.done?' done':''}">
+      <div class="rem-icon">${r.icon||'🔔'}</div>
+      <div class="rem-info">
+        <div class="rem-title">${r.title}</div>
+        <div class="rem-time">${r.time||''}</div>
+      </div>
+      <div class="rem-check${r.done?' checked':''}" onclick="toggleReminder('${r.id}')"></div>
+    </div>
+  `).join('');
+}
+
+// Habits
+function renderHabits() {
+  document.getElementById('habit-list').innerHTML = state.habits.map(h => `
+    <div class="habit-item">
+      <div class="habit-icon">${h.icon||'⭐'}</div>
+      <div class="habit-name">${h.name}</div>
+      <div class="habit-streak">
+        ${(h.streak||[0,0,0,0,0,0,0]).slice(-7).map((v,i,arr)=>`
+          <div class="streak-dot${v?' done':''}${i===arr.length-1?' today':''}"></div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// Progress
+function renderProgress() {
+  const todayStr = fmtDate(state.today);
+  const todayEvs = state.events.filter(e => e.date === todayStr);
+  const allItems = [...todayEvs, ...state.tasks];
+  const total = allItems.length;
+  const done = allItems.filter(i => i.done).length;
+  const pct = total === 0 ? 0 : Math.round(done/total*100);
+
+  document.getElementById('progress-pct').textContent = pct + '%';
+  const circ = 2 * Math.PI * 26;
+  document.getElementById('progress-arc').setAttribute('stroke-dashoffset', circ * (1 - pct/100));
+
+  const desc = pct === 100 ? '太棒了！今天的任务全部完成 🎉' :
+    pct >= 50 ? `已完成 ${done}/${total} 项，继续加油！💪` :
+    total === 0 ? '今天还没有安排任何任务' :
+    `还有 ${total-done} 项待完成，加油！🌟`;
+  document.getElementById('progress-desc').textContent = desc;
+}
+
+// ═══════════════════════════════════════════════
+// INTERACTIONS
+// ═══════════════════════════════════════════════
+
+function toggleTask(id) {
+  const t = state.tasks.find(t => t.id === id);
+  if (t) { t.done = !t.done; saveState(); renderAll(); }
+}
+
+function toggleEvent(id) {
+  const e = state.events.find(e => e.id === id);
+  if (e) { e.done = !e.done; saveState(); renderAll(); }
+}
+
+function toggleReminder(id) {
+  const r = state.reminders.find(r => r.id === id);
+  if (r) { r.done = !r.done; saveState(); renderAll(); }
+}
+
+function changeMonth(d) {
+  state.calMonth = new Date(state.calMonth.getFullYear(), state.calMonth.getMonth()+d, 1);
+  renderMiniCal();
+}
+
+function changeWeek(d) {
+  state.weekOffset += d;
+  renderAll();
+}
+
+function goToday() {
+  state.weekOffset = 0;
+  state.selectedDate = new Date(state.today);
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════
+// MODAL
+// ═══════════════════════════════════════════════
+
+let currentModalType = '';
+let selectedColor = '#FF6B6B';
+let selectedIcon = '📅';
+
+const COLORS = ['#FF6B6B','#6B9FFF','#6BCB77','#FFD166','#C3B1E1','#4ECDC4','#FF9A72','#FF6B9A'];
+const EVENT_ICONS = ['📅','💼','🏃','📚','🍜','💻','🎵','🏥','✈️','🎂','💪','🧘'];
+const TASK_ICONS = ['📌','🛒','📞','📝','🏠','💡','🎯','🔧','💰','📦','🌱','❤️'];
+const REM_ICONS = ['🔔','💸','🎁','🏥','📋','⚠️','💊','📞','✉️','🔑'];
+const HABIT_ICONS = ['💧','🌙','🧘','👟','📖','🥗','💊','🏋️','✍️','🎯'];
+
+function openModal(type) {
+  currentModalType = type;
+  selectedColor = '#FF6B6B';
+  selectedIcon = type === 'event' ? '📅' : type === 'task' ? '📌' : type === 'reminder' ? '🔔' : '⭐';
+
+  const titles = { event:'📅 新建日程', task:'📌 新建任务', reminder:'🔔 新建提醒', habit:'🔥 新建习惯' };
+  document.getElementById('modal-title').textContent = titles[type] || '新建';
+  document.getElementById('modal-body').innerHTML = getModalBody(type);
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function getModalBody(type) {
+  const dateVal = fmtDate(state.selectedDate);
+  const icons = type === 'event' ? EVENT_ICONS : type === 'task' ? TASK_ICONS : type === 'reminder' ? REM_ICONS : HABIT_ICONS;
+
+  const colorPicker = `
+    <div class="modal-field">
+      <label>颜色</label>
+      <div class="color-options">
+        ${COLORS.map((c,i) => `<div class="color-opt${i===0?' selected':''}" style="background:${c}" onclick="pickColor('${c}',this)"></div>`).join('')}
+      </div>
+    </div>`;
+
+  const iconPicker = `
+    <div class="modal-field">
+      <label>图标</label>
+      <div class="icon-options">
+        ${icons.map((ic,i) => `<div class="icon-opt${i===0?' selected':''}" onclick="pickIcon('${ic}',this)">${ic}</div>`).join('')}
+      </div>
+    </div>`;
+
+  if (type === 'event') return `
+    <div class="modal-field"><label>标题</label><input id="f-title" placeholder="日程名称..." /></div>
+    <div class="modal-row">
+      <div class="modal-field"><label>日期</label><input id="f-date" type="date" value="${dateVal}"/></div>
+      <div class="modal-field"><label>开始时间</label><input id="f-start" type="time" value="09:00"/></div>
+    </div>
+    <div class="modal-row">
+      <div class="modal-field"><label>结束时间</label><input id="f-end" type="time" value="10:00"/></div>
+      <div class="modal-field"><label>备注</label><input id="f-meta" placeholder="如：Zoom, 地点..."/></div>
+    </div>
+    ${iconPicker}
+    ${colorPicker}
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">取消</button>
+      <button class="btn-primary" onclick="saveModal()">保存日程</button>
+    </div>`;
+
+  if (type === 'task') return `
+    <div class="modal-field"><label>任务名称</label><input id="f-title" placeholder="任务名称..." /></div>
+    <div class="modal-field"><label>预计时长</label><input id="f-duration" placeholder="如：30 分钟, 1 小时..." /></div>
+    ${iconPicker}
+    ${colorPicker}
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">取消</button>
+      <button class="btn-primary" onclick="saveModal()">保存任务</button>
+    </div>`;
+
+  if (type === 'reminder') return `
+    <div class="modal-field"><label>提醒内容</label><input id="f-title" placeholder="提醒内容..." /></div>
+    <div class="modal-field"><label>时间说明</label><input id="f-time" placeholder="如：本周五, 下周一..." /></div>
+    <div class="modal-field">
+      <label>优先级</label>
+      <select id="f-urgent">
+        <option value="0">普通</option>
+        <option value="1">紧急 ⚠️</option>
+      </select>
+    </div>
+    ${iconPicker}
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">取消</button>
+      <button class="btn-primary" onclick="saveModal()">保存提醒</button>
+    </div>`;
+
+  if (type === 'habit') return `
+    <div class="modal-field"><label>习惯名称</label><input id="f-title" placeholder="习惯名称..." /></div>
+    ${iconPicker}
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">取消</button>
+      <button class="btn-primary" onclick="保存习惯">保存习惯</button>
+    </div>`.replace('onclick="保存习惯"','onclick="saveModal()"');
+
+  return '';
+}
+
+function pickColor(c, el) {
+  selectedColor = c;
+  document.querySelectorAll('.color-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function pickIcon(ic, el) {
+  selectedIcon = ic;
+  document.querySelectorAll('.icon-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function saveModal() {
+  const type = currentModalType;
+  const title = document.getElementById('f-title')?.value?.trim();
+  if (!title) { showToast('请输入名称'); return; }
+
+  if (type === 'event') {
+    state.events.push({
+      id: uid(),
+      date: document.getElementById('f-date')?.value || fmtDate(state.selectedDate),
+      startTime: document.getElementById('f-start')?.value || '09:00',
+      endTime: document.getElementById('f-end')?.value || '',
+      title,
+      meta: document.getElementById('f-meta')?.value || '',
+      icon: selectedIcon,
+      color: selectedColor,
+      done: false
+    });
+    showToast('✅ 日程已添加');
+  } else if (type === 'task') {
+    state.tasks.push({
+      id: uid(), title,
+      duration: document.getElementById('f-duration')?.value || '',
+      icon: selectedIcon, color: selectedColor, done: false
+    });
+    showToast('✅ 任务已添加');
+  } else if (type === 'reminder') {
+    state.reminders.push({
+      id: uid(), title,
+      time: document.getElementById('f-time')?.value || '',
+      urgent: document.getElementById('f-urgent')?.value === '1',
+      icon: selectedIcon, done: false
+    });
+    showToast('✅ 提醒已添加');
+  } else if (type === 'habit') {
+    state.habits.push({
+      id: uid(), name: title,
+      icon: selectedIcon, streak: [0,0,0,0,0,0,0]
+    });
+    showToast('✅ 习惯已添加');
+  }
+
+  saveState(); closeModal(); renderAll();
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+function closeModalOutside(e) { if (e.target.id === 'modal-overlay') closeModal(); }
+
+// Toast
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+loadState();
+renderAll();
+
+// Update topbar date every minute
+setInterval(() => {
+  state.today = new Date();
+  renderTopbar();
+}, 60000);
+</script>
+</body>
+</html>
